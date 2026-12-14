@@ -1,106 +1,13 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#111827">
-  <title>My Fitness Portal</title>
-  <link rel="stylesheet" href="styles.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script>
-  <script defer src="app.js"></script>
-</head>
-<body>
-  <header><div class="topbar">
-    <div><h1>My Fitness Portal</h1><p>Food, exercise and personal challenges</p></div>
-    <div class="account"><span id="userEmail"></span><button id="signOutBtn" class="quiet hidden">Sign out</button></div>
-  </div></header>
-  <main>
-    <section id="authView" class="card auth-card">
-      <h2>Welcome back</h2><p class="muted">Sign in to sync your fitness data across devices.</p>
-      <form id="authForm">
-        <label>Email<input id="authEmail" type="email" autocomplete="email" required></label>
-        <label>Password<input id="authPassword" type="password" autocomplete="current-password" minlength="6" required></label>
-        <div class="actions"><button class="primary" type="submit" id="signInBtn">Sign in</button><button type="button" id="signUpBtn">Create account</button></div>
-      </form>
-      <p id="authMessage" class="message" aria-live="polite"></p>
-    </section>
-
-    <section id="appView" class="hidden">
-      <div class="row challenge-strip"><span class="pill" id="challengeBadge">No active challenge</span><span class="muted" id="syncStatus">Connected</span></div>
-      <nav class="tabs">
-        <button class="on" data-tab="overview">Overview</button><button data-tab="food">Food log</button>
-        <button data-tab="exercise">Exercise log</button><button data-tab="challenge">Challenge</button><button data-tab="targets">Targets</button>
-      </nav>
-      <section id="overview" class="panel">
-        <div class="grid metrics">
-          <article class="card metric"><small>Calories today</small><strong id="cal">—</strong><small id="calT"></small></article>
-          <article class="card metric"><small>Protein today</small><strong id="pro">—</strong><small id="proT"></small></article>
-          <article class="card metric"><small>Steps today</small><strong id="steps">—</strong><small id="stepsT"></small></article>
-          <article class="card metric"><small>Today's status</small><strong id="status">—</strong><small id="statusHint"></small></article>
-        </div>
-        <div class="grid two">
-          <article class="card"><h2>Today's food</h2><div id="todayFood" class="muted">No food logged.</div></article>
-          <article class="card"><h2>Today's exercise</h2><div id="todayExercise" class="muted">No exercise logged.</div></article>
-        </div>
-        <article class="card">
-          <div class="row"><div><h2>Activity calendar</h2><p class="muted">Green = all enabled targets met · Red = one or more missed</p></div>
-            <div class="row"><button id="prev">‹</button><b id="month"></b><button id="next">›</button></div></div>
-          <div class="legend">🟩 Targets met　 🟥 Target missed　 ⬜ No log</div><div id="calendar" class="calendar"></div>
-          <p class="muted">Select a date to edit its daily details.</p>
-        </article>
-      </section>
-
-      <section id="food" class="panel hidden">
-        <article class="card"><h2>Add food</h2><form id="foodForm" class="form-grid">
-          <label>Date<input type="date" id="fd" required></label><label>Meal<select id="meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option><option>Other</option></select></label>
-          <label class="wide">Food / drink<input id="foodName" placeholder="e.g. Chicken tikka wrap" required></label>
-          <label>Quantity<input id="qty" placeholder="e.g. 1 wrap / 200 g"></label><label>Calories<input type="number" id="fc" min="0" step=".1"></label>
-          <label>Protein (g)<input type="number" id="fp" min="0" step=".1"></label><label>Carbs (g)<input type="number" id="fcarb" min="0" step=".1"></label>
-          <label>Fat (g)<input type="number" id="ffat" min="0" step=".1"></label><button class="primary wide">Add food</button>
-        </form></article>
-        <article class="card"><h2>Food history</h2><label>Filter date<input type="date" id="foodFilter"></label><div id="foodHistory"></div></article>
-      </section>
-
-      <section id="exercise" class="panel hidden">
-        <article class="card"><h2>Log exercise</h2><form id="exForm" class="form-grid">
-          <label>Date<input type="date" id="ed" required></label><label>Exercise<select id="exerciseName"></select></label>
-          <label>Sets<input type="number" id="sets" min="0"></label><label>Reps<input id="reps" placeholder="e.g. 12, 10, 8"></label>
-          <label>Weight / resistance<input id="load" placeholder="e.g. 20 kg"></label><label>Duration (minutes)<input type="number" id="duration" min="0" step=".1"></label>
-          <label>Distance (km)<input type="number" id="distance" min="0" step=".1"></label><label>Effort (RPE)<input type="number" id="rpe" min="1" max="10"></label>
-          <label class="wide">Notes<input id="enotes"></label><button class="primary wide">Save exercise</button>
-        </form></article>
-        <article class="card"><h2>Exercise history</h2><label>Filter date<input type="date" id="exFilter"></label><div id="exHistory"></div></article>
-      </section>
-
-      <section id="challenge" class="panel hidden">
-        <article class="card"><h2>Start a challenge</h2><p class="muted">Choose any date. That date is Day 1.</p>
-          <form id="challengeForm" class="form-grid">
-            <label>Challenge name<input id="cname" value="My fitness challenge" required></label>
-            <label>Duration<select id="duration"><option value="21">21 days</option><option value="30">30 days</option><option value="60">60 days</option><option value="90">90 days</option></select></label>
-            <label>Start date<input type="date" id="start" required></label><div class="actions wide"><span id="preview" class="muted"></span><button class="primary">Start challenge</button></div>
-          </form>
-        </article>
-        <article class="card"><h2>Current challenge</h2><div id="current" class="muted">No active challenge.</div></article>
-        <article class="card"><h2>Past challenges</h2><div id="past"></div></article>
-      </section>
-
-      <section id="targets" class="panel hidden">
-        <article class="card"><h2>Daily targets</h2><p class="muted">A logged day is green when all enabled targets are met; red when any are missed. Set a target to 0 to ignore it.</p>
-          <form id="targetForm" class="form-grid">
-            <label>Calorie ceiling<input type="number" id="tc" min="0"></label><label>Protein minimum (g)<input type="number" id="tp" min="0"></label>
-            <label>Steps minimum<input type="number" id="ts" min="0"></label><label>Exercise minutes minimum<input type="number" id="te" min="0"></label>
-            <button class="primary wide">Save targets</button>
-          </form>
-        </article>
-        <article class="card"><h2>Daily details</h2><form id="dayForm" class="form-grid">
-          <label>Date<input type="date" id="dd" required></label><label>Steps<input type="number" id="ds" min="0"></label>
-          <label>Exercise minutes<input type="number" id="dm" min="0" step=".1"></label><label>Weight (kg)<input type="number" id="dw" min="0" step=".1"></label>
-          <label class="wide">Notes<textarea id="dn" rows="3"></textarea></label><button class="primary wide">Save daily details</button>
-        </form></article>
-        <article class="card"><h2>Data backup</h2><p class="muted">Export your account data as JSON. We'll add the legacy SQLite import tool in the next update.</p><button id="exportBtn">Export my data</button></article>
-      </section>
-    </section>
-  </main>
-  <div id="toast" role="status" aria-live="polite"></div>
-</body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Fitness Portal</title><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script defer src="app.js"></script></head><body>
+<header><div><h1>My Fitness Portal</h1><p>Simple daily tracking, consistent progress</p></div><div><span id="userEmail"></span> <button id="signOutBtn" class="hidden">Sign out</button></div></header><main>
+<section id="authView" class="card"><h2>Welcome back</h2><form id="authForm"><label>Email<input id="authEmail" type="email" required></label><label>Password<input id="authPassword" type="password" minlength="6" required></label><button id="signInBtn">Sign in</button><button type="button" id="signUpBtn">Create account</button></form><p id="authMessage"></p></section>
+<section id="appView" class="hidden"><div class="bar"><span id="challengeBadge">No active challenge</span><span id="syncStatus">Connected</span></div><nav><button data-tab="overview">Overview</button><button data-tab="daily">Daily log</button><button data-tab="challenge">Challenge</button><button data-tab="targets">Targets</button></nav>
+<section id="overview" class="panel"><div class="metrics"><article class="card"><small>Calorie deficit</small><strong id="metricDeficit">—</strong><small>kcal</small></article><article class="card"><small>Steps</small><strong id="metricSteps">—</strong></article><article class="card"><small>Protein</small><strong id="metricProtein">—</strong><small>g</small></article><article class="card"><small>Daily score</small><strong id="metricScore">—</strong></article></div>
+<article class="card"><h2>Last 7 days</h2><p id="weeklySummary">Log your first day to start building your weekly summary.</p></article>
+<article class="card"><div class="bar"><h2>Calendar</h2><div><button id="prev">‹</button> <b id="month"></b> <button id="next">›</button></div></div><p class="muted">Each date shows its estimated calorie deficit. Green = desired range; yellow = outside range; red = surplus, very low or excessive deficit.</p><div class="legend"><span>🟩 In range</span><span>🟨 Outside range</span><span>🟥 Surplus / excessive</span><span>⬜ Not logged</span></div><div id="calendar" class="calendar"></div></article>
+<article class="card"><h2>Selected day</h2><input id="selectedDate" type="date"><div id="dayDetail" class="muted">Select a calendar date to see its details.</div></article></section>
+<section id="daily" class="panel hidden"><article class="card"><h2>Daily log</h2><p class="muted">One quick entry per day. Use your wearable's total daily calories burned, not exercise-only calories.</p><form id="dailyForm" class="form-grid">
+<label>Date<input id="logDate" type="date" required></label><label>Calories consumed<input id="intake" type="number" min="0" step="1" placeholder="e.g. 2200"></label><label>Protein (g)<input id="protein" type="number" min="0" step=".1"></label><label>Carbs (g)<input id="carbs" type="number" min="0" step=".1"></label><label>Fat (g)<input id="fat" type="number" min="0" step=".1"></label><label>Total calories burned<input id="burned" type="number" min="0" step="1" placeholder="Wearable total"></label><label>Steps<input id="steps" type="number" min="0" step="1"></label><label>Cardio minutes<input id="cardio" type="number" min="0" step=".1"></label><label>Weights minutes<input id="weights" type="number" min="0" step=".1"></label><label>Body weight (kg)<input id="weight" type="number" min="0" step=".1"></label><label class="wide">Notes<textarea id="notes" rows="2"></textarea></label><button class="primary wide">Save daily log</button></form><p id="dailyCalc" class="muted"></p></article>
+<article class="card"><h2>Recent logs</h2><div id="recentLogs"></div></article></section>
+<section id="challenge" class="panel hidden"><article class="card"><h2>Create a challenge</h2><form id="challengeForm" class="form-grid"><label>Challenge name<input id="challengeName" required value="My fitness challenge"></label><label>Duration<select id="duration"><option value="21">21 days</option><option value="30">30 days</option><option value="60">60 days</option><option value="90">90 days</option></select></label><label>Start date<input id="startDate" type="date" required></label><label>Challenge mode<select id="challengeMode"><option value="single">Single goal</option><option value="multi">Multiple goals</option></select></label><div id="goalBuilder" class="wide"></div><button class="primary wide">Start challenge</button></form></article><article class="card"><h2>Current challenge</h2><div id="currentChallenge">No active challenge.</div></article><article class="card"><h2>Past challenges</h2><div id="pastChallenges"></div></article></section>
+<section id="targets" class="panel hidden"><article class="card"><h2>Daily targets</h2><p class="muted">Set any target to zero to exclude it from your daily score.</p><form id="targetsForm" class="form-grid"><label>Maximum calorie intake<input id="tCalories" type="number" min="0"></label><label>Minimum protein (g)<input id="tProtein" type="number" min="0"></label><label>Minimum steps<input id="tSteps" type="number" min="0"></label><label>Minimum combined cardio + weights minutes<input id="tExercise" type="number" min="0"></label><label>Green threshold — minimum deficit (kcal)<input id="tDefMin" type="number" min="0"></label><label>Green threshold — maximum deficit (kcal)<input id="tDefMax" type="number" min="0"></label><label>Red threshold — excessive deficit (kcal)<input id="tDefExtreme" type="number" min="0"></label><button class="primary wide">Save targets</button></form></article><article class="card"><h2>Data backup</h2><button id="exportBtn">Export my data (JSON)</button></article></section></section></main><div id="toast"></div></body></html>
